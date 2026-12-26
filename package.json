@@ -1,0 +1,19 @@
+{
+  "name": "photography-portfolio",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "photos": "node scripts/photos.mjs",
+    "predev": "npm run photos",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "lenis": "1.3",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
+  }
+}

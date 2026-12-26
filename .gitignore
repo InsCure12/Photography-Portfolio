@@ -1,0 +1,7 @@
+node_modules
+.next
+.DS_Store
+.env*
+
+# New originals stay on this computer, only the web copies in public/photos are published
+img/portfolio/
