@@ -15,7 +15,8 @@ const first = (photos, wanted) => photos.find(wanted) ?? photos[0];
 export default function Category({ category, categories }) {
   // An upright photo opens the page, since it stands beside the title
   const cover = first(category.photos, (p) => p.height > p.width);
-  const photos = category.photos.toSorted((a, b) => (b === cover) - (a === cover));
+  // The cards come next and need a text, so photos with a note go before those without
+  const photos = category.photos.toSorted((a, b) => (b === cover) - (a === cover) || Boolean(b.note) - Boolean(a.note));
   const service = services.find((s) => s.link === category.slug);
 
   const filled = categories.filter((c) => c.photos.length > 0);
@@ -37,7 +38,7 @@ export default function Category({ category, categories }) {
           <Words className="display">{service?.name ?? 'We plan the shoot together'}</Words>
           <p className="fade">{service?.text ?? 'Clean composition, true-to-life color and direction when you need it'}</p>
         </div>
-        {photos.length > 1 && <Gallery className="wheel" photos={photos} start={1} end={1 + WHEEL} sizes="(max-width: 820px) 100vw, 47vw" />}
+        {photos.length > 1 && <Gallery className="wheel" photos={photos} start={1} end={1 + WHEEL} sizes="(max-width: 820px) 100vw, 24vw" />}
       </section>
 
       {photos.length > 1 + WHEEL && <Gallery className="rows one-category" photos={photos} start={1 + WHEEL} />}
