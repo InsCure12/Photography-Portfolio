@@ -1,21 +1,20 @@
 'use client';
 
 import Image from 'next/image';
-import { useRef, useState } from 'react';
-import { categories, photos, photoSrc, type Category } from '@/lib/photos';
+import { useRef, useState, type CSSProperties } from 'react';
+import { categories, photoSrc, type Category, type Photo } from '@/lib/photos';
 
 type Filter = 'all' | Category;
 
-const filters: { id: Filter; label: string; count: number }[] = [
-  { id: 'all', label: 'All', count: photos.length },
-  ...categories.map(({ id, label }) => ({
-    id,
-    label,
-    count: photos.filter((photo) => photo.category === id).length,
-  })),
-];
-
-export default function Gallery() {
+export default function Gallery({ photos }: { photos: Photo[] }) {
+  const filters: { id: Filter; label: string; count: number }[] = [
+    { id: 'all', label: 'All', count: photos.length },
+    ...categories.map(({ id, label }) => ({
+      id,
+      label,
+      count: photos.filter((photo) => photo.category === id).length,
+    })),
+  ];
   const [filter, setFilter] = useState<Filter>('all');
   const [current, setCurrent] = useState<number | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -36,7 +35,7 @@ export default function Gallery() {
   }
 
   function onClose() {
-    if (photo) triggers.current.get(photo.file)?.focus();
+    if (photo) triggers.current.get(photoSrc(photo))?.focus();
     setCurrent(null);
   }
 
@@ -57,12 +56,17 @@ export default function Gallery() {
         {photos.map((item, i) => {
           const wide = item.width > item.height;
           return (
-            <li key={item.file} className={wide ? 'shot wide' : 'shot'} hidden={!visible.includes(item)}>
+            <li
+              key={photoSrc(item)}
+              className={wide ? 'shot wide' : 'shot'}
+              style={{ '--ratio': item.width / item.height } as CSSProperties}
+              hidden={!visible.includes(item)}
+            >
               <button
                 type="button"
                 ref={(el) => {
-                  if (el) triggers.current.set(item.file, el);
-                  else triggers.current.delete(item.file);
+                  if (el) triggers.current.set(photoSrc(item), el);
+                  else triggers.current.delete(photoSrc(item));
                 }}
                 onClick={() => {
                   show(visible.indexOf(item));
@@ -107,7 +111,7 @@ export default function Gallery() {
         >
           {photo && (
             <Image
-              key={photo.file}
+              key={photoSrc(photo)}
               className={status === 'ready' ? undefined : 'pending'}
               src={photoSrc(photo)}
               width={photo.width}

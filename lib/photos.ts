@@ -8,6 +8,7 @@ export const categories = [
 export type Category = (typeof categories)[number]['id'];
 
 export type Photo = {
+  src?: string;
   file: string;
   title: string;
   category: Category;
@@ -16,7 +17,7 @@ export type Photo = {
   height: number;
 };
 
-// Files live in public/photos. The desktop rows (3 + 5) follow this order.
+// Files live in public/photos. Photos uploaded through /admin are shown before these.
 export const photos: Photo[] = [
   {
     file: 'ADP08209.jpg',
@@ -84,4 +85,24 @@ export const photos: Photo[] = [
   },
 ];
 
-export const photoSrc = (photo: Photo) => `/photos/${photo.file.toLowerCase()}`;
+export const photoSrc = (photo: Photo) => photo.src ?? `/photos/${photo.file.toLowerCase()}`;
+
+// An uploaded photo's details live in its storage path, so no database is needed:
+// photos/<category>/<width>x<height>/<title>/<file>.jpg
+const clean = (text: string) => text.replace(/[^\p{L}\p{N} ,.()&'_-]/gu, '').replace(/\.{2,}/g, '.').trim().slice(0, 80);
+
+export function toPath(category: string, width: number, height: number, title: string, fileName: string) {
+  const known = categories.find(({ id }) => id === category);
+  const validSize = [width, height].every((n) => Number.isInteger(n) && n > 0 && n <= 2000);
+  const file = clean(fileName.replace(/\.[^.]*$/, ''));
+  if (!known || !validSize || !file) return null;
+  return `photos/${known.id}/${width}x${height}/${clean(title) || known.label}/${file}.jpg`;
+}
+
+export function fromPath(path: string, src: string): Photo | null {
+  const match = path.match(/^photos\/([a-z]+)\/(\d+)x(\d+)\/([^/]+)\/([^/]+)$/);
+  const known = categories.find(({ id }) => id === match?.[1]);
+  if (!match || !known) return null;
+  const [, , width, height, title, file] = match;
+  return { src, file, title, category: known.id, alt: `${title}, photographed by Adip`, width: +width, height: +height };
+}

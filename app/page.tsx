@@ -2,9 +2,11 @@ import Image from 'next/image';
 import BookingForm from '@/components/BookingForm';
 import Gallery from '@/components/Gallery';
 import SiteHeader from '@/components/SiteHeader';
+import { photos } from '@/lib/photos';
 import { services, site, stats } from '@/lib/site';
+import { uploadedPhotos } from '@/lib/uploads';
 
-export default function Home() {
+export default async function Home() {
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
@@ -44,7 +46,7 @@ export default function Home() {
           </div>
         </section>
 
-        <Gallery />
+        <Gallery photos={[...(await uploadedPhotos()), ...photos]} />
 
         <div className="wrap info">
           <section id="services" aria-labelledby="services-title">
