@@ -228,7 +228,7 @@ body:has(.admin) > header { display: none; }
 .admin h1, .admin h2 { margin-bottom: 20px; font-size: 24px; font-weight: 800; line-height: 28px; }
 .admin .btn:disabled { opacity: .6; cursor: not-allowed; }
 .admin [role="alert"] { margin-top: 12px; font-weight: 700; }
-.admin-bar { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.admin-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
 .admin-bar .logo { margin-right: auto; }
 .admin-bar .text-link { white-space: nowrap; }
 .dashboard { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: start; gap: 24px; }
