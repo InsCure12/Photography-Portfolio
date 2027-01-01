@@ -46,7 +46,6 @@ export default function Motion() {
     const visible = new IntersectionObserver(([entry]) => { ring.dataset.offscreen = !entry.isIntersecting; });
     if (ring) visible.observe(ring.parentElement);
 
-    const cards = [...document.querySelectorAll('.wheel .shot')];
     const band = document.querySelector('.band');
     const frames = [...document.querySelectorAll('.strip .frame')];
     let last = scrollY;
@@ -57,11 +56,6 @@ export default function Motion() {
       if (Math.abs(scrollY - last) > 4) {
         root.dataset.nav = scrollY > last && scrollY > 80 ? 'hidden' : 'shown';
         last = scrollY;
-      }
-      // Cards tip over as they leave at the top. offsetTop ignores the rotation itself
-      for (const card of cards) {
-        const top = card.offsetTop + card.parentElement.getBoundingClientRect().top;
-        card.style.setProperty('--turn', Math.min(1, Math.max(0, (96 - top) / card.offsetHeight)));
       }
       // The band widens until it reaches the middle of the screen
       if (band) band.style.setProperty('--inset', `${Math.min(1, Math.max(0, band.getBoundingClientRect().top / innerHeight * 2 - 1)) * 13.75}%`);

@@ -13,17 +13,19 @@ function animate(update) {
     update();
     return Promise.resolve();
   }
-  return document.startViewTransition(update).finished;
+  // Only a change of page announces its title, see globals.css
+  const { dataset } = document.documentElement;
+  dataset.photo = 'moving';
+  return document.startViewTransition(update).finished.finally(() => { delete dataset.photo; });
 }
 
-// start and end pick the photos shown here, while the viewer always leafs through all of them
-export default function Gallery({ photos, className = 'rows', eager = false, start = 0, end, sizes }) {
+export default function Gallery({ photos, className = 'rows', eager = false }) {
   const grid = useRef(null);
   const dialog = useRef(null);
   const touchX = useRef(null);
   const [index, setIndex] = useState(null);
 
-  const thumb = (i) => grid.current.querySelectorAll('.shot')[i - start];
+  const thumb = (i) => grid.current.querySelectorAll('.shot')[i];
   const step = (by) => setIndex((i) => (i + by + photos.length) % photos.length);
 
   // Without JavaScript the link simply opens the large image
@@ -45,8 +47,7 @@ export default function Gallery({ photos, className = 'rows', eager = false, sta
   }
 
   function close() {
-    // The photo may be shown elsewhere on the page, then the first one here takes the focus
-    const link = thumb(index) ?? thumb(start);
+    const link = thumb(index);
     const image = link.querySelector('.frame');
     animate(() => {
       dialog.current.close();
@@ -75,12 +76,11 @@ export default function Gallery({ photos, className = 'rows', eager = false, sta
   return (
     <>
       <div className={className} ref={grid} style={{ '--n': photos.length }}>
-        {photos.slice(start, end).map((p, n) => (
-          <a key={p.src} className="shot" href={p.src} style={{ '--r': p.width / p.height, '--i': n }} onClick={(e) => open(e, start + n)}>
+        {photos.map((p, i) => (
+          <a key={p.src} className="shot" href={p.src} style={{ '--r': p.width / p.height, '--i': i }} onClick={(e) => open(e, i)}>
             <span className="frame">
-              <Image src={p.src} width={p.width} height={p.height} alt={p.alt} loading={eager ? 'eager' : 'lazy'} sizes={p.sizes ?? sizes ?? `(max-width: 640px) 100vw, ${Math.round((p.width / p.height) * 480)}px`} />
+              <Image src={p.src} width={p.width} height={p.height} alt={p.alt} loading={eager ? 'eager' : 'lazy'} sizes={p.sizes ?? `(max-width: 640px) 100vw, ${Math.round((p.width / p.height) * 480)}px`} />
             </span>
-            {p.note && <span className="note" aria-hidden="true">{p.note}</span>}
             <span className="caption"><span>{p.category}</span><span className="file">{p.file}</span></span>
           </a>
         ))}

@@ -26,6 +26,6 @@ Values live in `app/globals.css`. The maroon and pink come from the red backdrop
 - **Color:** pink ground, a stronger pink for boxes, maroon for text, buttons and the footer. All other color comes from the photos.
 - **Photos:** own proportions in the portfolio and in the selected work, square only next to a service. The camera file name is the caption.
 - **Navigation:** one small box at the top center that opens downward.
-- **Category page:** an upright photo beside the title, then up to six photos as cards next to a fixed text. Each card tips over as it leaves at the top. The rest follow in rows. A wide photo band opens the next category (`components/Category.jsx`).
-- **Page change:** the old page fades out in 270ms, then the new one fades in and its title swings up (`components/Page.jsx`).
+- **Category page:** the portfolio page with only that category: its name, the category row and the photos in rows, uncropped. A wide photo band opens the next category, then a booking box (`components/Category.jsx`).
+- **Page change:** the old page fades out in 270ms. On the way to a portfolio page its name then swings up in the middle of the empty screen and moves to its place as the photos fade in, 1.4 seconds in all. Other pages simply fade in (`components/Page.jsx`, `app/globals.css`).
 - **Motion:** smooth wheel scrolling with Lenis, a menu that hides on the way down and returns on the way up, and photos in the selected work that move slower than their frames. All of it is in `components/Motion.jsx`, and none of it runs with reduced motion.
