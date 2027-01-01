@@ -15,7 +15,7 @@ export default function DeleteButton({ url, name }) {
   }
 
   return (
-    <button className="text-link link-button" type="button" disabled={pending} aria-label={`Hapus ${name}`} onClick={onClick}>
+    <button className="link-button" type="button" disabled={pending} aria-label={`Hapus ${name}`} onClick={onClick}>
       {pending ? 'Menghapus' : 'Hapus'}
     </button>
   );
