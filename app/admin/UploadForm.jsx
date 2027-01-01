@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LONGEST_SIDE } from '../../lib/uploadPath.mjs';
 import { uploadPhoto } from './actions';
 
@@ -20,63 +20,103 @@ async function shrink(file) {
   return { blob, width: canvas.width, height: canvas.height };
 }
 
+// A drop beside the area would otherwise open the photo in this tab and lose the list
+const keepPage = (e) => { if (e.target.type !== 'file') e.preventDefault(); };
+
 export default function UploadForm({ categories }) {
-  const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState('');
-  const [failures, setFailures] = useState([]);
+  const [rows, setRows] = useState([]);
+  const [dragging, setDragging] = useState(false);
+  const [progress, setProgress] = useState(null);
+  const [summary, setSummary] = useState('');
+  const waiting = rows.filter((row) => !row.done);
+
+  useEffect(() => {
+    addEventListener('dragover', keepPage);
+    addEventListener('drop', keepPage);
+    return () => {
+      removeEventListener('dragover', keepPage);
+      removeEventListener('drop', keepPage);
+    };
+  }, []);
+
+  function add(e) {
+    const added = [...e.target.files].map((file) => ({ file, status: 'Menunggu' }));
+    e.target.value = '';
+    setRows((current) => [...current.filter((row) => !row.done), ...added]);
+    setSummary('');
+  }
 
   async function onSubmit(e) {
     e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    const files = data.getAll('photos');
-    const failed = [];
-    setBusy(true);
-    setFailures([]);
+    const category = String(new FormData(e.currentTarget).get('category'));
+    const mark = (file, change) => setRows((current) => current.map((row) => (row.file === file ? { ...row, ...change } : row)));
+    // Every photo counts for two steps: made smaller, then sent
+    const max = waiting.length * 2;
+    let saved = 0;
+    setSummary('');
 
-    for (const [i, file] of files.entries()) {
-      setStatus(`Mengupload ${i + 1} dari ${files.length}: ${file.name}`);
+    for (const [i, { file }] of waiting.entries()) {
+      setProgress({ value: i * 2, max, text: `Mengupload foto ${i + 1} dari ${waiting.length}` });
+      mark(file, { status: 'Mengupload', failed: false });
       const photo = await shrink(file).catch(() => null);
       if (!photo) {
-        failed.push(`${file.name}: file tidak bisa dibaca. Pakai JPG, PNG atau WebP.`);
+        mark(file, { status: 'File tidak bisa dibaca. Pakai JPG, PNG atau WebP.', failed: true });
         continue;
       }
+      setProgress((current) => ({ ...current, value: i * 2 + 1 }));
       const upload = new FormData();
       upload.set('photo', photo.blob, 'photo.jpg');
       upload.set('width', String(photo.width));
       upload.set('height', String(photo.height));
       upload.set('fileName', file.name);
-      upload.set('category', String(data.get('category')));
+      upload.set('category', category);
       const error = await uploadPhoto(upload).catch(() => 'Koneksi terputus. Coba lagi.');
-      if (error) failed.push(`${file.name}: ${error}`);
+      if (!error) saved++;
+      mark(file, error ? { status: error, failed: true } : { status: 'Selesai', done: true });
     }
 
-    setStatus(`${files.length - failed.length} dari ${files.length} foto sudah masuk ke website.`);
-    setFailures(failed);
-    setBusy(false);
-    if (failed.length === 0) form.reset();
+    setProgress(null);
+    setSummary(`${saved} dari ${waiting.length} foto sudah masuk ke website.`);
   }
 
   return (
-    <form onSubmit={onSubmit}>
-      <div className="form-row">
-        <label htmlFor="photos">Foto (bisa pilih banyak)</label>
-        <input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required />
-      </div>
-      <div className="form-row">
-        <label htmlFor="category">Kategori</label>
-        <select id="category" name="category" defaultValue="" required>
-          <option value="">Pilih kategori</option>
-          {categories.map(({ slug, label }) => <option key={slug} value={slug}>{label}</option>)}
-        </select>
-      </div>
-      <button className="btn" disabled={busy}>{busy ? 'Mengupload' : 'Upload ke website'}</button>
-      <p className="form-note" role="status">{status}</p>
-      {failures.length > 0 && (
-        <ul role="alert">
-          {failures.map((failure) => <li key={failure}>{failure}</li>)}
+    <form className="upload" onSubmit={onSubmit}>
+      <label className="drop" data-dragging={dragging}>
+        <strong>{dragging ? 'Lepaskan foto di sini' : 'Pilih atau tarik foto ke sini'}</strong>
+        <span>Bisa banyak sekaligus: JPG, PNG atau WebP.</span>
+        {/* The browser itself accepts dropped files on a file input, so it covers the whole area */}
+        <input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={add} onDragEnter={() => setDragging(true)} onDragLeave={() => setDragging(false)} onDrop={() => setDragging(false)} />
+      </label>
+
+      {rows.length > 0 && (
+        <ul className="queue">
+          {rows.map((row, i) => (
+            <li key={i}>
+              <span className="file">{row.file.name}</span>
+              <span className={row.failed ? 'failed' : undefined}>{row.status}</span>
+              {!progress && !row.done && (
+                <button className="link-button" type="button" aria-label={`Batalkan ${row.file.name}`} onClick={() => setRows(rows.filter((other) => other !== row))}>Batal</button>
+              )}
+            </li>
+          ))}
         </ul>
       )}
+
+      <div className="upload-send">
+        <div className="form-row">
+          <label htmlFor="category">Kategori</label>
+          <select id="category" name="category" defaultValue="" required>
+            <option value="">Pilih kategori</option>
+            {categories.map(({ slug, label }) => <option key={slug} value={slug}>{label}</option>)}
+          </select>
+        </div>
+        <button className="btn" disabled={progress !== null || waiting.length === 0}>
+          {waiting.length > 0 ? `Upload ${waiting.length} foto` : 'Upload'}
+        </button>
+      </div>
+
+      {progress && <progress value={progress.value} max={progress.max} aria-label="Progres upload" />}
+      <p className="form-note" role="status">{progress?.text ?? summary}</p>
     </form>
   );
 }
