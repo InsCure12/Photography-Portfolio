@@ -15,6 +15,8 @@ Dipograph (formerly Adip JPEG) is the portfolio of an Indonesian photographer wo
 ## Capabilities and Constraints
 - One portfolio with a page per category. Categories come from the folders in `img/portfolio/`.
 - `npm run photos` makes the web copies in `public/photos/`. New originals are not committed.
+- The admin page only opens on the secret address in `ADMIN_HOST` (host name only, `localhost:3000` in `.env.local` for development) and is a 404 elsewhere. Never link to it or write the address in this public repository.
+- It asks for `ADMIN_PASSWORD` (at least 12 characters) and uploads photos to Vercel Blob. They appear without a redeploy, before the ones in `public/photos/`. A new category still starts as a folder in `public/photos/`.
 - Booking buttons and the contact form open WhatsApp with the message filled in, there is no form backend.
 - Undecided: hosting.
 
