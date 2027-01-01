@@ -37,7 +37,7 @@ export default function Category({ category, categories }) {
           <Words className="display">{service?.name ?? 'We plan the shoot together'}</Words>
           <p className="fade">{service?.text ?? 'Clean composition, true-to-life color and direction when you need it'}</p>
         </div>
-        {photos.length > 1 && <Gallery className="wheel" photos={photos} start={1} end={1 + WHEEL} sizes="(max-width: 820px) 100vw, 40vw" />}
+        {photos.length > 1 && <Gallery className="wheel" photos={photos} start={1} end={1 + WHEEL} sizes="(max-width: 820px) 100vw, 47vw" />}
       </section>
 
       {photos.length > 1 + WHEEL && <Gallery className="rows one-category" photos={photos} start={1 + WHEEL} />}
