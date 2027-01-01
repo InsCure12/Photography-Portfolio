@@ -228,8 +228,9 @@ body:has(.admin) > header { display: none; }
 .admin h1, .admin h2 { margin-bottom: 20px; font-size: 24px; font-weight: 800; line-height: 28px; }
 .admin .btn:disabled { opacity: .6; cursor: not-allowed; }
 .admin [role="alert"] { margin-top: 12px; font-weight: 700; }
-.admin-bar { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; }
+.admin-bar { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
 .admin-bar .logo { margin-right: auto; }
+.admin-bar .text-link { white-space: nowrap; }
 .dashboard { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: start; gap: 24px; }
 .dashboard > div { display: grid; gap: 24px; }
 .panel { min-width: 0; padding: 24px; border-radius: 8px; background: var(--light); }
@@ -256,7 +257,8 @@ body:has(.admin) > header { display: none; }
 .upload progress::-moz-progress-bar { background: var(--deep); }
 .uploads { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); align-items: end; gap: 32px 16px; }
 .link-button { min-width: 44px; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
-.link-button:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.link-button:hover, .queue .link-button, .uploads .link-button { text-decoration: underline; text-underline-offset: 4px; }
+.link-button:hover { text-decoration-thickness: 2px; }
 .link-button:disabled { opacity: .6; cursor: not-allowed; }
 .uploads .link-button { padding: 0; text-align: left; }
 .uploads p { margin-top: 8px; font-size: 15px; line-height: 20px; }
