@@ -8,6 +8,8 @@ import UploadForm from './UploadForm';
 import Image from 'next/image';
 
 export const metadata: Metadata = { title: 'Admin | Adip JPEG', robots: { index: false } };
+// Without this, a build with no ADMIN_PASSWORD would freeze the login page as static.
+export const dynamic = 'force-dynamic';
 
 export default async function Admin() {
   if (!(await isAdmin())) {
