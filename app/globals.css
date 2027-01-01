@@ -217,6 +217,8 @@ header > * { pointer-events: auto; }
     /* The lower right corner stays put, so a tipping card never covers the next one */
     .category-intro { overflow-x: clip; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); }
     .wheel .shot { rotate: calc(var(--turn, 0) * 11deg); transform-origin: 100% 100%; }
+    /* Without a note beside it the photo fills the card */
+    .wheel .shot:not(:has(.note)), .wheel .shot:not(:has(.note)) .frame { display: block; width: auto; }
 }
 .rows::after { content: ''; flex: 100000 1 0; }
 
