@@ -25,16 +25,19 @@ export default async function Portfolio({ params }) {
   const slug = (await params).category?.[0] ?? '';
   const categories = await getCategories();
   const category = categories.find((c) => c.slug === slug);
+  const photos = category?.photos ?? interleave(categories.map((c) => c.photos));
 
   return (
     <Page key={slug}>
-      {category ? <Category category={category} categories={categories} /> : (
-        <main className="portfolio-page">
-          <Words as="h1" className="display now">Portfolio</Words>
-          <CategoryNav links={categoryLinks(categories)} current="" />
-          <Gallery photos={interleave(categories.map((c) => c.photos))} />
-        </main>
-      )}
+      <main className="portfolio-page">
+        {/* Its own name per page, so the old title fades where it was while the new one is announced */}
+        <Words as="h1" className="display now" style={{ viewTransitionName: `title-${slug || 'all'}` }}>{category?.label ?? 'Portfolio'}</Words>
+        <CategoryNav links={categoryLinks(categories)} current={slug} />
+        {photos.length > 0
+          ? <Gallery className={category ? 'rows one-category' : 'rows'} photos={photos} />
+          : <p className="empty">First photos coming soon</p>}
+        {category && <Category category={category} categories={categories} />}
+      </main>
     </Page>
   );
 }
