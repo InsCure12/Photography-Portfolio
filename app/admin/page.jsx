@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { getCategories, labelFor } from '../../lib/photos.mjs';
+import { photoKey } from '../../lib/uploadPath.mjs';
 import { getUploads, storageReady } from '../../lib/uploads.mjs';
 import { isAdmin, logout } from './actions';
 import DeleteButton from './DeleteButton';
@@ -20,6 +21,11 @@ export default async function Admin() {
   }
 
   const [uploads, categories] = await Promise.all([getUploads(), getCategories()]);
+  // Which category each photo on the website is in, to notice photos that are already there
+  const existing = new Map([
+    ...categories.flatMap((c) => c.photos.filter((p) => p.name).map((p) => [photoKey(`${p.name}.webp`), c.label])),
+    ...uploads.map((u) => [photoKey(`${u.name}.jpg`), labelFor(u.slug)]),
+  ]);
   const total = categories.reduce((sum, c) => sum + c.photos.length, 0);
   return (
     <main className="admin" lang="id">
@@ -33,7 +39,7 @@ export default async function Admin() {
           <section className="panel">
             <h1>Upload foto</h1>
             {storageReady()
-              ? <UploadForm categories={categories.map(({ slug, label }) => ({ slug, label }))} />
+              ? <UploadForm categories={categories.map(({ slug, label }) => ({ slug, label }))} existing={existing} />
               : <p>Penyimpanan foto (Vercel Blob) belum dihubungkan ke proyek ini.</p>}
           </section>
           <section className="panel">

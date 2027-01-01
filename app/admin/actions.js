@@ -59,7 +59,7 @@ export async function uploadPhoto(form) {
     await put(path, bytes, { access: 'public', contentType: 'image/jpeg' });
   } catch (error) {
     console.error(error);
-    return error.message?.includes('already exists') ? 'Foto ini sudah pernah diupload.' : 'Penyimpanan menolak foto ini. Coba lagi sebentar.';
+    return error.message?.includes('already exists') ? 'Nama foto ini sudah ada di kategori ini. Kalau fotonya berbeda, ganti nama filenya.' : 'Penyimpanan menolak foto ini. Coba lagi sebentar.';
   }
   revalidatePath('/', 'layout');
   return '';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { LONGEST_SIDE } from '../../lib/uploadPath.mjs';
+import { LONGEST_SIDE, photoKey } from '../../lib/uploadPath.mjs';
 import { uploadPhoto } from './actions';
 
 // Re-encoding also drops the camera's EXIF data, GPS location included.
@@ -23,12 +23,13 @@ async function shrink(file) {
 // A drop beside the area would otherwise open the photo in this tab and lose the list
 const keepPage = (e) => { if (e.target.type !== 'file') e.preventDefault(); };
 
-export default function UploadForm({ categories }) {
+export default function UploadForm({ categories, existing }) {
   const [rows, setRows] = useState([]);
   const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState(null);
   const [summary, setSummary] = useState('');
-  const waiting = rows.filter((row) => !row.done);
+  const waiting = rows.filter((row) => !row.done && !row.duplicate);
+  const duplicates = rows.filter((row) => row.duplicate).length;
 
   useEffect(() => {
     addEventListener('dragover', keepPage);
@@ -40,9 +41,15 @@ export default function UploadForm({ categories }) {
   }, []);
 
   function add(e) {
-    const added = [...e.target.files].map((file) => ({ file, status: 'Menunggu' }));
+    const files = [...e.target.files];
     e.target.value = '';
-    setRows((current) => [...current.filter((row) => !row.done), ...added]);
+    setRows((current) => files.reduce((list, file) => {
+      const key = photoKey(file.name);
+      const category = existing.get(key);
+      const duplicate = category !== undefined || list.some((row) => photoKey(row.file.name) === key);
+      const status = category ? `Foto ini sudah ada di ${category}` : 'Foto ini sudah ada di daftar';
+      return [...list, { file, duplicate, status: duplicate ? status : 'Menunggu' }];
+    }, current.filter((row) => !row.done)));
     setSummary('');
   }
 
@@ -93,7 +100,10 @@ export default function UploadForm({ categories }) {
           {rows.map((row, i) => (
             <li key={i}>
               <span className="file">{row.file.name}</span>
-              <span className={row.failed ? 'failed' : undefined}>{row.status}</span>
+              <span className={row.failed || row.duplicate ? 'failed' : undefined}>{row.status}</span>
+              {!progress && row.duplicate && (
+                <button className="link-button" type="button" aria-label={`Tetap upload ${row.file.name}`} onClick={() => setRows(rows.map((other) => (other === row ? { file: row.file, status: 'Menunggu' } : other)))}>Tetap upload</button>
+              )}
               {!progress && !row.done && (
                 <button className="link-button" type="button" aria-label={`Batalkan ${row.file.name}`} onClick={() => setRows(rows.filter((other) => other !== row))}>Batal</button>
               )}
@@ -116,7 +126,7 @@ export default function UploadForm({ categories }) {
       </div>
 
       {progress && <progress value={progress.value} max={progress.max} aria-label="Progres upload" />}
-      <p className="form-note" role="status">{progress?.text ?? summary}</p>
+      <p className="form-note" role="status">{progress?.text ?? (summary || (duplicates > 0 && `${duplicates} foto sudah ada, jadi tidak ikut diupload.`))}</p>
     </form>
   );
 }
