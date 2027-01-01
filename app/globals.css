@@ -152,7 +152,7 @@ header > * { pointer-events: auto; }
 .contact dt { color: var(--secondary); }
 .form-row { display: grid; gap: 8px; margin-bottom: 20px; }
 .form-row label { font-weight: 700; }
-.form-row input, .form-row textarea { width: 100%; padding: 12px; border: 1px solid var(--field-line); border-radius: 6px; background: var(--light); color: var(--ink); font: inherit; }
+.form-row input, .form-row textarea, .form-row select { width: 100%; padding: 12px; border: 1px solid var(--field-line); border-radius: 6px; background: var(--light); color: var(--ink); font: inherit; }
 .form-row textarea { resize: vertical; }
 .form-row ::placeholder { color: var(--secondary); opacity: 1; }
 .form-row :focus-visible { outline-offset: 0; border-radius: 6px; }
@@ -220,6 +220,20 @@ header > * { pointer-events: auto; }
 }
 .rows::after { content: ''; flex: 100000 1 0; }
 
+/* Admin */
+.admin { padding: 144px var(--edge) 0; }
+.admin .display { margin-bottom: 32px; font-size: clamp(28px, 4.8vw, 72px); }
+.admin h2 { margin: 72px 0 24px; font-size: 24px; font-weight: 800; }
+.admin form { max-width: 560px; }
+.admin .btn:disabled { opacity: .6; cursor: not-allowed; }
+.admin [role="alert"] { margin-top: 12px; font-weight: 700; }
+.admin ul[role="alert"] { padding-left: 20px; }
+.admin-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.uploads { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-items: end; gap: 32px 16px; }
+.link-button { border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; }
+.link-button:disabled { opacity: .6; cursor: not-allowed; }
+.uploads p { margin-top: 8px; font-size: 15px; line-height: 20px; }
+
 /* Viewer */
 html:has(.viewer[open]) { overflow: hidden; }
 .viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; background: #1c0408; color: var(--on-deep); }
@@ -261,7 +275,7 @@ html:has(.viewer[open]) { overflow: hidden; }
     .about { padding-bottom: 96px; }
     .contact { gap: 40px; padding: 24px 20px; }
     .footer { gap: 48px; margin-top: 48px; padding: 24px 20px; }
-    .portfolio-page { padding-top: 112px; }
+    .portfolio-page, .admin { padding-top: 112px; }
     .portfolio-page .display { margin-bottom: 24px; }
     .category-page { padding-top: 80px; }
     .category-hero, .category-intro { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
